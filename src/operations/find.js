@@ -69,7 +69,7 @@ module.exports = function (dbInstance, Models) {
         const jAbbr =
           join.tableAbbreviation || join.table.substring(0, 1);
         const joinType =
-            join.type?.toUpperCase() === 'LEFT' ? 'LEFT JOIN' :
+          join.type?.toUpperCase() === 'LEFT' ? 'LEFT JOIN' :
             join.type?.toUpperCase() === 'RIGHT' ? 'RIGHT JOIN' :
               'JOIN';
         const joinString = ` ${joinType} \`${join.table}\` AS ${jAbbr} ON ${join.on}`;
@@ -107,6 +107,20 @@ module.exports = function (dbInstance, Models) {
             sqlArgs.push(...value.In);
             const placeholders = value.In.map(() => "?").join(", ");
             return `\`${alias}\`.\`${column}\` IN (${placeholders})`;
+          }
+          if (value.JSON_CONTAINS) {
+            if (
+              typeof value.JSON_CONTAINS === "object" &&
+              value.JSON_CONTAINS.path
+            ) {
+              const path = value.JSON_CONTAINS.path || "$";
+              sqlArgs.push(
+                JSON.stringify(value.JSON_CONTAINS.value),
+              );
+              return `JSON_CONTAINS (\`${alias}\`.\`${column}\`, ?, '${path}')`;
+            }
+            sqlArgs.push(JSON.stringify(value.JSON_CONTAINS));
+            return `JSON_CONTAINS (\`${alias}\`.\`${column}\`, ?)`;
           }
         }
 
