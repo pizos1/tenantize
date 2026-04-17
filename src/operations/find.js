@@ -66,8 +66,13 @@ module.exports = function (dbInstance, Models) {
 
     if (joins && Array.isArray(joins)) {
       joins.forEach((join) => {
-        const jAbbr = join.tableAbbreviation || join.table.substring(0, 1);
-        const joinString = ` JOIN \`${join.table}\` AS ${jAbbr} ON ${join.on}`;
+        const jAbbr =
+          join.tableAbbreviation || join.table.substring(0, 1);
+        const joinType =
+            join.type?.toUpperCase() === 'LEFT' ? 'LEFT JOIN' :
+            join.type?.toUpperCase() === 'RIGHT' ? 'RIGHT JOIN' :
+              'JOIN';
+        const joinString = ` ${joinType} \`${join.table}\` AS ${jAbbr} ON ${join.on}`;
         sql += joinString;
         countSql += joinString;
       });
@@ -150,11 +155,11 @@ module.exports = function (dbInstance, Models) {
           if (op === "validate" && value === undefined) continue;
 
           const opResult = attr[op](value, row);
-          
+
           if (op === "validate" && opResult === false) {
-             throw new Error(`Validation failed for field ${key} with value ${value}`);
+            throw new Error(`Validation failed for field ${key} with value ${value}`);
           }
-          
+
           if (opResult !== undefined && typeof opResult !== "boolean") {
             value = opResult;
           }
